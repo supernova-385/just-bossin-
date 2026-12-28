@@ -9,8 +9,8 @@ var current_state: State = State.CHASE
 
 # Variabili modificabili comodamente dall'Inspector
 @export var speed: float = 180.0
-@export var melee_range: float = 100.0      # Distanza orizzontale per attack1 (vicino)
-@export var time_before_ranged: float = 3.0 # Secondi lontano prima di attack2
+@export var melee_range: float = 100.0
+@export var time_before_ranged: float = 3.0
 
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var player: Node2D = null
