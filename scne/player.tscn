@@ -1,0 +1,177 @@
+[gd_scene load_steps=15 format=3 uid="uid://ca38gnu4ocmjj"]
+
+[ext_resource type="Texture2D" uid="uid://c02me4ctt5n86" path="res://entities/alphaBG_tileset.png" id="1_iqtd2"]
+[ext_resource type="Script" path="res://scne/ProgressBar.gd" id="2_djemp"]
+
+[sub_resource type="GDScript" id="GDScript_w1h3u"]
+script/source = "extends CharacterBody2D
+
+@onready var weapon_pivot: Node2D = get_node_or_null(\"WeaponPivot\")
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -500.0
+const DROP_VELOCITY = 500
+var db_jp = false
+var gravity = 500
+var player_in_tongue: bool = false
+
+func _physics_process(delta):
+	# Controllo danno: scatta una sola volta per attacco!
+	if player_in_tongue and Global.can_deal_damage:
+		Global.life -= 10
+		Global.can_deal_damage = false
+		print(\"Colpito! Vita rimasta: \", Global.life)
+		if Global.life <= 0:
+			print(\"Sei morto!\")
+			# Qui puoi aggiungere get_tree().reload_current_scene()
+
+	if not is_on_floor():
+		velocity.y += gravity * delta * 2
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"jump\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+		db_jp = false
+	if Input.is_action_just_pressed(\"jump\") and not is_on_floor() and db_jp == false:
+		velocity.y = JUMP_VELOCITY
+		db_jp = true
+	
+	if not is_on_floor() and Input.is_action_just_pressed(\"drop\"):
+		velocity.y = DROP_VELOCITY
+	if Input.is_action_pressed(\"drop\"):
+		set_collision_mask_value(2, false)
+	else:
+		set_collision_mask_value(2, true)
+
+	# Movimento destra/sinistra
+	var direction = Input.get_axis(\"a\", \"d\")
+	if direction:
+		velocity.x = direction * SPEED
+		$AnimatedSprite2D.play(\"walk\")
+		$AnimatedSprite2D.flip_h = direction < 0
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		$AnimatedSprite2D.play(\"idle\")
+
+	# Gira l'arma con il giocatore
+	if weapon_pivot:
+		if direction > 0:
+			weapon_pivot.scale.x = 1
+		elif direction < 0:
+			weapon_pivot.scale.x = -1
+
+	move_and_slide()
+
+func _on_tongue_2_body_entered(body):
+	if body.is_in_group(\"player\"):
+		player_in_tongue = true
+
+func _on_tongue_2_body_exited(body):
+	if body.is_in_group(\"player\"):
+		player_in_tongue = false
+"
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wf1q1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3srfg"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caw0n"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(32, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8yse6"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(40, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sxplb"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(48, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6ef5"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(56, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oohpa"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3rw0"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7mg88"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gk1vn"]
+atlas = ExtResource("1_iqtd2")
+region = Rect2(24, 0, 8, 8)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7p2qq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3srfg")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_caw0n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8yse6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sxplb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x6ef5")
+}],
+"loop": true,
+"name": &"jump",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oohpa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3rw0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7mg88")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gk1vn")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 12.0
+}]
+
+[node name="CharacterBody2D" type="CharacterBody2D" groups=["player"]]
+scale = Vector2(1.5, 1.5)
+script = SubResource("GDScript_w1h3u")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_wf1q1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-2.38419e-07, -0.500001)
+scale = Vector2(2.75, 3.375)
+sprite_frames = SubResource("SpriteFrames_7p2qq")
+animation = &"jump"
+frame_progress = 0.396443
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+offset_left = -54.6667
+offset_top = -51.3333
+offset_right = 57.3333
+offset_bottom = -24.3333
+value = 100.0
+script = ExtResource("2_djemp")

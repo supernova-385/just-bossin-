@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3 uid="uid://dbvgg0xpb3x8n"]
+
+[ext_resource type="Texture2D" uid="uid://eo0vdtbffual" path="res://weapons/Sword Spritesheet.png" id="1_244ne"]
+[ext_resource type="Script" path="res://scne/sword.gd" id="1_cdu1n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jd5p7"]
+atlas = ExtResource("1_244ne")
+region = Rect2(0, 0, 62, 74)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1chc6"]
+atlas = ExtResource("1_244ne")
+region = Rect2(62, 0, 62, 74)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b18n6"]
+atlas = ExtResource("1_244ne")
+region = Rect2(124, 0, 62, 74)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqeb4"]
+atlas = ExtResource("1_244ne")
+region = Rect2(186, 0, 62, 74)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0632"]
+atlas = ExtResource("1_244ne")
+region = Rect2(248, 0, 62, 74)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wh4pf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jd5p7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1chc6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b18n6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dqeb4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0632")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jd5p7")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 13.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lgdyx"]
+size = Vector2(72, 80)
+
+[node name="Area2D" type="Area2D"]
+script = ExtResource("1_cdu1n")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_wh4pf")
+animation = &"attack"
+frame = 5
+frame_progress = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(16, 0)
+shape = SubResource("RectangleShape2D_lgdyx")
+disabled = true
